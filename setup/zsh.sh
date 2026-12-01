@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 # Set zsh as the default login shell if installed
 # Run only inside a Coder workspace on Linux
