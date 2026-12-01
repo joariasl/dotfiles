@@ -19,6 +19,7 @@ done < <(git diff --cached --name-only -z --diff-filter=ACM)
 
 RESULT=0
 
+staged_sh=()
 for file in "${staged_files[@]}"; do
   if [[ "$file" =~ \.(sh|bash)$ || "$file" == "install.sh" || "$file" == setup/* ]]; then
     staged_sh+=("$file")
