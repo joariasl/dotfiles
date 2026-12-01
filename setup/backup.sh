@@ -1,4 +1,15 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-[ -f $HOME/.zshrc ] && cp $HOME/.zshrc{,-bak-`date +%Y-%m-%d_%H-%M-%S`} || true
-[ -f $HOME/.config/mise/config.toml ] && cp $HOME/.config/mise/config.toml{,-bak-`date +%Y-%m-%d_%H-%M-%S`} || true
+timestamp="$(date +%Y-%m-%d_%H-%M-%S)"
+
+files_to_backup=(
+  "$HOME/.zshrc"
+  "$HOME/.config/mise/config.toml"
+)
+
+for file in "${files_to_backup[@]}"; do
+  if [[ -f "$file" ]]; then
+    cp "$file" "${file}-bak-${timestamp}"
+  fi
+done

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-export SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export SCRIPT_DIR
 
 # Detect OS
 case "$(uname -s)" in
@@ -11,11 +12,12 @@ case "$(uname -s)" in
 esac
 
 # Detect Arch
-case "$(uname -m)" in
-  x86_64|amd64)  export ARCH="amd64" ;;
-  arm64|aarch64) export ARCH="arm64" ;;
-  *)             export ARCH="$(uname -m)" ;;
+ARCH="$(uname -m)"
+case "$ARCH" in
+  x86_64|amd64)  ARCH="amd64" ;;
+  arm64|aarch64) ARCH="arm64" ;;
 esac
+export ARCH
 
 # Detect Distro
 export DISTRO=""
