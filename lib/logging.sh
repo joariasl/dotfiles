@@ -1,4 +1,6 @@
 # Utilities library to stdout and stderr logs
+[[ -n "${_LIB_LOGGING_LOADED:-}" ]] && return 0
+readonly _LIB_LOGGING_LOADED=1
 
 readonly COLOR_RED='\033[0;31m'
 readonly COLOR_YELLOW='\033[1;33m'
