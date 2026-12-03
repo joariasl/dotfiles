@@ -11,7 +11,7 @@ if ! command -v starship >/dev/null 2>&1 && [[ ! -x "/usr/local/bin/starship" ]]
   fi
 fi
 
-if ! command -v starship >/dev/null 2>&1; then
+if ! starship --version >/dev/null 2>&1; then
   if command -v mise >/dev/null 2>&1; then
     logging::info "Installing Starship using mise"
     mise use -g starship
