@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-readonly SCRIPT_DIR
-export SCRIPT_DIR
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
+readonly ROOT_DIR
+export ROOT_DIR
 
-source "${SCRIPT_DIR}/lib/logging.sh"
+source "${ROOT_DIR}/lib/logging.sh"
 
 # Detect OS
 case "$(uname -s)" in
@@ -16,7 +16,7 @@ esac
 
 # Detect Arch
 ARCH="$(uname -m)"
-case "$ARCH" in
+case "${ARCH}" in
   x86_64|amd64)  ARCH="amd64" ;;
   arm64|aarch64) ARCH="arm64" ;;
 esac
@@ -25,10 +25,10 @@ export ARCH
 # Detect Distro
 export DISTRO=""
 export DISTRO_LIKE=""
-if [[ "$OS" == "linux" && -f /etc/os-release ]]; then
+if [[ "${OS}" == "linux" && -f /etc/os-release ]]; then
   . /etc/os-release
-  export DISTRO="$ID"
-  export DISTRO_LIKE="${ID_LIKE:-$ID}"
+  export DISTRO="${ID}"
+  export DISTRO_LIKE="${ID_LIKE:-${ID}}"
 fi
 
 logging::info "Setting up Dotfiles: ${OS}${DISTRO:+ (${DISTRO})}"
@@ -50,26 +50,26 @@ fi
 
 # Backup previous Dotfiles if those exists
 logging::info "Backing up previous Dotfiles"
-"${SCRIPT_DIR}/setup/backup.sh"
+"${ROOT_DIR}/setup/backup.sh"
 
-if [[ "$OS" == "macos" && "$PKG_MANAGER" == "brew" ]]; then
+if [[ "${OS}" == "macos" && "${PKG_MANAGER}" == "brew" ]]; then
   logging::info "Installing Homebrew packages"
-  "${SCRIPT_DIR}/setup/homebrew.sh"
-elif [[ "$OS" == "linux" ]]; then
+  "${ROOT_DIR}/setup/homebrew.sh"
+elif [[ "${OS}" == "linux" ]]; then
   logging::info "Installing ${PKG_MANAGER} dependencies"
-  "${SCRIPT_DIR}/setup/linux.sh"
+  "${ROOT_DIR}/setup/linux.sh"
 fi
 
 logging::info "Configuring ZSH"
-"${SCRIPT_DIR}/setup/zsh.sh"
+"${ROOT_DIR}/setup/zsh.sh"
 
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="${HOME}/.local/bin:${PATH}"
 
 logging::info "Installing mise"
-"${SCRIPT_DIR}/setup/mise.sh"
+"${ROOT_DIR}/setup/mise.sh"
 
 logging::info "Installing Starship"
-"${SCRIPT_DIR}/setup/starship.sh"
+"${ROOT_DIR}/setup/starship.sh"
 
 logging::info "Configuring Git"
-"${SCRIPT_DIR}/setup/git.sh"
+"${ROOT_DIR}/setup/git.sh"
