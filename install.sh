@@ -2,13 +2,16 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly SCRIPT_DIR
 export SCRIPT_DIR
+
+source "${SCRIPT_DIR}/lib/logging.sh"
 
 # Detect OS
 case "$(uname -s)" in
   Darwin) export OS="macos" ;;
   Linux)  export OS="linux" ;;
-  *)      echo "Unsupported OS: $(uname -s)" >&2; exit 1 ;;
+  *)      logging::error "Unsupported OS: $(uname -s)"; exit 1 ;;
 esac
 
 # Detect Arch
@@ -28,6 +31,8 @@ if [[ "$OS" == "linux" && -f /etc/os-release ]]; then
   export DISTRO_LIKE="${ID_LIKE:-$ID}"
 fi
 
+logging::info "Setting up Dotfiles: ${OS}${DISTRO:+ (${DISTRO})}"
+
 # Detect Package Manager
 if command -v brew >/dev/null 2>&1; then
   export PKG_MANAGER="brew"
@@ -44,16 +49,27 @@ else
 fi
 
 # Backup previous Dotfiles if those exists
-setup/backup.sh
+logging::info "Backing up previous Dotfiles"
+"${SCRIPT_DIR}/setup/backup.sh"
 
 if [[ "$OS" == "macos" && "$PKG_MANAGER" == "brew" ]]; then
-  setup/homebrew.sh
+  logging::info "Installing Homebrew packages"
+  "${SCRIPT_DIR}/setup/homebrew.sh"
 elif [[ "$OS" == "linux" ]]; then
-  setup/linux.sh
+  logging::info "Installing ${PKG_MANAGER} dependencies"
+  "${SCRIPT_DIR}/setup/linux.sh"
 fi
 
-setup/zsh.sh
+logging::info "Configuring ZSH"
+"${SCRIPT_DIR}/setup/zsh.sh"
+
 export PATH="$HOME/.local/bin:$PATH"
-setup/mise.sh
-setup/starship.sh
-setup/git.sh
+
+logging::info "Installing mise"
+"${SCRIPT_DIR}/setup/mise.sh"
+
+logging::info "Installing Starship"
+"${SCRIPT_DIR}/setup/starship.sh"
+
+logging::info "Configuring Git"
+"${SCRIPT_DIR}/setup/git.sh"
