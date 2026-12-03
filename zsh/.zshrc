@@ -71,11 +71,11 @@ zinit snippet OMZP::fzf
 zinit ice blockf
 zinit light zsh-users/zsh-completions
 
-# from $plugins of oh-my-zsh
-for plugin in $plugins; do
+# from ${plugins} of oh-my-zsh
+for plugin in "${plugins[@]}"; do
   # zinit ice wait"0" lucid
   zinit ice wait"1" lucid
-  zinit snippet "OMZP::$plugin"
+  zinit snippet "OMZP::${plugin}"
 done
 
 # Interactive menu for fzf when press TAB (must be before highlighting)
