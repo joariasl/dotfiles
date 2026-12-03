@@ -20,8 +20,6 @@ plugins=(
   opentofu
   mvn
   gradle
-  jenv
-  mise
   sops
 )
 
@@ -60,13 +58,13 @@ zinit snippet OMZL::git.zsh
 zinit ice wait"0" lucid
 zinit snippet OMZL::key-bindings.zsh
 
+# Set up fzf key bindings and fuzzy completion (after key-bindings)
+zinit ice wait"0" lucid atload'(( $+commands[fzf] )) && source <(fzf --zsh)'
+zinit light zdharma-continuum/null
+
 # Recover OMZ aliases like `l`, `..`, `la`
 zinit ice wait"0" lucid
 zinit snippet OMZL::directories.zsh
-
-# Load fzf plugin from OMZ to show deferred completion loading (Ctrl+R, Ctrl+T)
-zinit ice wait"0" lucid
-zinit snippet OMZP::fzf
 
 zinit ice blockf
 zinit light zsh-users/zsh-completions
@@ -83,9 +81,10 @@ done
 zinit ice wait"0" lucid
 zinit light Aloxaf/fzf-tab
 
+zinit ice wait"0" lucid atload"!_zsh_autosuggest_start"
+zinit light zsh-users/zsh-autosuggestions
+
 # zcompinit and zicdreplay for completion system initialization using autoload compinit; compinit
 zinit ice wait"0" lucid atinit"zicompinit; zicdreplay"
 zinit light zdharma-continuum/fast-syntax-highlighting
 
-zinit ice wait"0" lucid atload"!_zsh_autosuggest_start"
-zinit light zsh-users/zsh-autosuggestions
