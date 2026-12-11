@@ -44,6 +44,30 @@ source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
 autoload -Uz _zinit
 (( ${+_comps} )) && _comps[zinit]=_zinit
 
+export LS_COLORS="$(vivid generate ansi)"
+
+## Aloxaf/fzf-tab configuration
+# disable sort when completing `git checkout`
+zstyle ':completion:*:git-checkout:*' sort false
+# set descriptions format to enable group support
+# NOTE: don't use escape sequences (like '%F{red}%d%f') here, fzf-tab will ignore them
+zstyle ':completion:*:descriptions' format '[%d]'
+# set list-colors to enable filename colorizing
+# shellcheck disable=SC2296
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+# force zsh not to show completion menu, which allows fzf-tab to capture the unambiguous prefix
+zstyle ':completion:*' menu no
+# preview directory's content with eza when completing cd
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always $realpath'
+# custom fzf flags
+# NOTE: fzf-tab does not follow FZF_DEFAULT_OPTS by default
+# zstyle ':fzf-tab:*' fzf-flags --color=fg:1,fg+:2 --bind=tab:accept
+# To make fzf-tab follow FZF_DEFAULT_OPTS.
+# NOTE: This may lead to unexpected behavior since some flags break this plugin. See Aloxaf/fzf-tab#455.
+zstyle ':fzf-tab:*' use-fzf-default-opts yes
+# switch group using `<` and `>`
+zstyle ':fzf-tab:*' switch-group '<' '>'
+
 ## Zinit Setting
 
 # Recover OMZ history configuration for history management (like file `.oh-my-zsh/lib/history.zsh`)
@@ -59,7 +83,7 @@ zinit ice wait"0" lucid
 zinit snippet OMZL::key-bindings.zsh
 
 # Set up fzf key bindings and fuzzy completion (after key-bindings)
-zinit ice wait"0" lucid atload'(( $+commands[fzf] )) && source <(fzf --zsh)'
+zinit ice id-as"fzf-init" wait"0" lucid atload'(( $+commands[fzf] )) && source <(fzf --zsh)'
 zinit light zdharma-continuum/null
 
 # Recover OMZ aliases like `l`, `..`, `la`
@@ -88,3 +112,8 @@ zinit light zsh-users/zsh-autosuggestions
 zinit ice wait"0" lucid atinit"zicompinit; zicdreplay"
 zinit light zdharma-continuum/fast-syntax-highlighting
 
+# Carapace
+zinit ice id-as"carapace" wait"0" lucid atload'
+  source <(carapace _carapace)
+'
+zinit light zdharma-continuum/null
